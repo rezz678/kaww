@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#04030a">
+    <title>INSANITY MAX</title>
+    <style>
+        :root {
+            --bg: linear-gradient(135deg, #04030a 0%, #0a0820 50%, #120b30 100%);
+            --accent: #7c3cff;
+            --accent-glow: rgba(124, 60, 255, 0.4);
+            --accent-2: #a64dff;
+            --accent-2-glow: rgba(166, 77, 255, 0.3);
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(124, 60, 255, 0.15);
+            --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            --text: rgba(255, 255, 255, 0.95);
+            --text-muted: rgba(200, 186, 255, 0.7);
+            --success: #00ff88;
+            --error: #ff3860;
+            --warning: #ffb86c;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+        
+        body {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        /* Canvas Background with Advanced Particles */
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        /* Main Container */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Premium Header */
+        .header {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--glass-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 900;
+            color: white;
+            box-shadow: 0 10px 30px var(--accent-glow);
+            animation: pulse 2s infinite;
+        }
+        
+        .brand-info h1 {
+            font-size: 24px;
+            background: linear-gradient(45deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+            margin-bottom: 5px;
+        }
+        
+        .brand-info .subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+        
+        /* Device Info */
+        .device-info {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        
+        .device-id {
+            font-family: 'Menlo', monospace;
+            color: var(--accent);
+            font-weight: bold;
+            margin-top: 5px;
+            word-break: break-all;
+        }
+        
+        /* Login Card */
+        .login-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: var(--glass-shadow);
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        .login-card h2 {
+            font-size: 22px;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .login-subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(124, 60, 255, 0.2);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'SF Pro Text', -apple-system, sans-serif;
+        }
+        
+        .input-group input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+            background: rgba(0, 0, 0, 0.4);
+        }
+        
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: white;
+            box-shadow: 0 10px 30px var(--accent-glow);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px var(--accent-glow);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--accent);
+        }
+        
+        .btn-game {
+            background: linear-gradient(135deg, #ff5722, #ff9800);
+            color: white;
+            box-shadow: 0 10px 30px rgba(255, 87, 34, 0.3);
+            margin-bottom: 10px;
+        }
+        
+        /* Feature Panel */
+        .panel {
+            display: none;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: var(--glass-shadow);
+        }
+        
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .panel-header h2 {
+            font-size: 22px;
+            background: linear-gradient(45deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .license-status {
+            font-size: 12px;
+            padding: 5px 10px;
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--success);
+            border-radius: 20px;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+        
+        /* Feature Grid */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .feature-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(124, 60, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px var(--accent-glow);
+            transform: translateY(-3px);
+        }
+        
+        .feature-card.active {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, rgba(124, 60, 255, 0.1), rgba(166, 77, 255, 0.05));
+            box-shadow: 0 10px 30px var(--accent-glow);
+        }
+        
+        .feature-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .feature-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+        }
+        
+        .feature-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        /* Toggle Switch */
+        .toggle-container {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+        
+        .toggle-checkbox {
+            display: none;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .toggle-checkbox:checked + .toggle-slider {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        }
+        
+        .toggle-checkbox:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+        
+        /* Slider */
+        .slider-container {
+            margin-top: 10px;
+        }
+        
+        .slider-value {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        
+        .slider {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            cursor: pointer;
+            box-shadow: 0 5px 15px var(--accent-glow);
+            border: 2px solid white;
+        }
+        
+        /* Preset Buttons */
+        .preset-container {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .preset-btn {
+            flex: 1;
+            padding: 8px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .preset-btn.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: white;
+            border-color: var(--accent);
+            box-shadow: 0 5px 15px var(--accent-glow);
+        }
+        
+        /* Game Buttons */
+        .game-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .game-btn {
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(255, 87, 34, 0.1), rgba(255, 152, 0, 0.1));
+            border: 1px solid rgba(255, 87, 34, 0.2);
+            border-radius: 15px;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .game-btn:hover {
+            background: linear-gradient(135deg, rgba(255, 87, 34, 0.2), rgba(255, 152, 0, 0.2));
+            border-color: rgba(255, 87, 34, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 87, 34, 0.2);
+        }
+        
+        /* Control Buttons */
+        .control-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(20, 20, 30, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--accent);
+            border-radius: 15px;
+            padding: 15px 25px;
+            z-index: 10000;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            max-width: 90%;
+        }
+        
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        .notification.success {
+            border-color: var(--success);
+            background: rgba(0, 255, 136, 0.1);
+        }
+        
+        .notification.error {
+            border-color: var(--error);
+            background: rgba(255, 56, 96, 0.1);
+        }
+        
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(4, 3, 10, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10001;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(124, 60, 255, 0.2);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        .loading-text {
+            font-size: 16px;
+            color: var(--text);
+            font-weight: 600;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-top: 20px;
+        }
+        
+        .contact-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 10px;
+            display: inline-block;
+        }
+        
+        /* Animations */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 10px 30px var(--accent-glow); }
+            50% { box-shadow: 0 10px 40px var(--accent-2-glow); }
+            100% { box-shadow: 0 10px 30px var(--accent-glow); }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .control-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+        
+        /* Disable zoom */
+        input, textarea, select {
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="bgCanvas"></canvas>
+    
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="brand">
+                <div class="logo">M</div>
+                <div class="brand-info">
+                    <h1>INSANITY MAX</h1>
+                    <div class="subtitle">Mdzzxiters Good Quality Panel</div>
+                </div>
+            </div>
+            <div class="device-info">
+                Device ID: <span class="device-id" id="deviceId">-</span>
+            </div>
+        </div>
+        
+        <!-- Login Card -->
+        <div id="loginCard" class="login-card">
+            <h2>ACCESS CONTROL</h2>
+            <div class="login-subtitle">Enter credentials to unlock premium features</div>
+            
+            <div id="loginError" style="display: none; background: rgba(255, 56, 96, 0.1); border: 1px solid rgba(255, 56, 96, 0.3); color: var(--error); padding: 12px; border-radius: 10px; margin-bottom: 15px; font-size: 14px; font-weight: 600;"></div>
+            
+            <div class="input-group">
+                <label>USERNAME</label>
+                <input type="text" id="username" placeholder="Enter username" autocomplete="off" inputmode="text">
+            </div>
+            
+            <div class="input-group">
+                <label>PASSWORD</label>
+                <input type="password" id="password" placeholder="Enter password" autocomplete="new-password" inputmode="text">
+            </div>
+            
+            <div class="input-group">
+                <label>LICENSE KEY</label>
+                <input type="text" id="license" placeholder="Enter license key" autocomplete="off" inputmode="text">
+            </div>
+            
+            <div class="btn-group">
+                <button id="loginBtn" class="btn btn-primary">UNLOCK PANEL</button>
+                <button id="clearBtn" class="btn btn-secondary">CLEAR</button>
+            </div>
+        </div>
+        
+        <!-- Feature Panel -->
+        <div id="featurePanel" class="panel">
+            <div class="panel-header">
+                <h2>PERFORMANCE FEATURES</h2>
+                <div class="license-status" id="licenseStatus">VALID 93 DAYS</div>
+            </div>
+            
+            <div class="feature-grid" id="featureGrid">
+                <!-- Features will be dynamically inserted here -->
+            </div>
+            
+            <!-- Game Launch Buttons -->
+            <div class="game-buttons">
+                <button id="launchFF" class="game-btn">
+                    <span></span> FREE FIRE
+                </button>
+                <button id="launchFFMax" class="game-btn">
+                    <span></span> FREE FIRE MAX
+                </button>
+            </div>
+            
+            <!-- Control Buttons -->
+            <div class="control-buttons">
+                <button id="applyBtn" class="btn btn-primary">APPLY SETTINGS</button>
+                <button id="resetBtn" class="btn btn-secondary">RESET</button>
+                <button id="logoutBtn" class="btn btn-secondary">LOGOUT</button>
+            </div>
+            
+            <div class="footer">
+                <p>2026 INSANITY MAX IOS Optimization Panel</p>
+                <a href="https://wa.me/6287833947151" class="contact-link" target="_blank">CONTACT SUPPORT</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notifications -->
+    <div id="notification" class="notification"></div>
+    
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <div class="loading-text" id="loadingText">Processing...</div>
+    </div>
+
+    <script>
+        // ==================== PREMIUM SOUND SYSTEM ====================
+        class PremiumSoundSystem {
+            constructor() {
+                this.audioContext = null;
+                this.init();
+            }
+            
+            init() {
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    // Resume context on user interaction
+                    document.addEventListener('click', () => this.audioContext?.resume(), { once: true });
+                } catch (e) {
+                    console.log('Audio not supported');
+                }
+            }
+            
+            playTone(freq1, freq2, duration = 0.2, type = 'sine') {
+                if (!this.audioContext) return;
+                
+                try {
+                    const now = this.audioContext.currentTime;
+                    const osc1 = this.audioContext.createOscillator();
+                    const osc2 = this.audioContext.createOscillator();
+                    const gainNode = this.audioContext.createGain();
+                    
+                    osc1.type = type;
+                    osc2.type = type;
+                    osc1.frequency.setValueAtTime(freq1, now);
+                    osc2.frequency.setValueAtTime(freq2, now);
+                    
+                    gainNode.gain.setValueAtTime(0, now);
+                    gainNode.gain.linearRampToValueAtTime(0.15, now + 0.01);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                    
+                    osc1.connect(gainNode);
+                    osc2.connect(gainNode);
+                    gainNode.connect(this.audioContext.destination);
+                    
+                    osc1.start(now);
+                    osc2.start(now);
+                    
+                    osc1.stop(now + duration);
+                    osc2.stop(now + duration);
+                    
+                    setTimeout(() => {
+                        osc1.disconnect();
+                        osc2.disconnect();
+                        gainNode.disconnect();
+                    }, duration * 1000);
+                } catch (e) {}
+            }
+            
+            playClick() {
+                this.playTone(550, 650, 0.1);
+            }
+            
+            playToggle() {
+                this.playTone(480, 720, 0.15);
+            }
+            
+            playSlider() {
+                this.playTone(320, 400, 0.08);
+            }
+            
+            playSuccess() {
+                this.playTone(880, 1320, 0.3, 'triangle');
+                setTimeout(() => this.playTone(1100, 1650, 0.2, 'sine'), 150);
+            }
+            
+            playError() {
+                this.playTone(180, 220, 0.3, 'sawtooth');
+            }
+            
+            playLaunch() {
+                this.playTone(880, 1760, 0.4, 'square');
+                setTimeout(() => this.playTone(660, 1320, 0.3), 200);
+            }
+        }
+        
+        // ==================== ENHANCED PARTICLE SYSTEM ====================
+        class ParticleSystem {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.particles = [];
+                this.connections = [];
+                this.frameId = null;
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+            }
+            
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+                this.initParticles();
+            }
+            
+            initParticles() {
+                const count = Math.min(80, Math.floor((window.innerWidth * window.innerHeight) / 15000));
+                this.particles = [];
+                
+                for (let i = 0; i < count; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        vx: (Math.random() - 0.5) * 0.8,
+                        vy: (Math.random() - 0.5) * 0.8,
+                        radius: Math.random() * 2 + 1,
+                        color: Math.random() > 0.5 ? 'rgba(124, 60, 255, 0.8)' : 'rgba(166, 77, 255, 0.8)'
+                    });
+                }
+            }
+            
+            draw() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                // Draw connections
+                this.ctx.lineWidth = 0.5;
+                
+                for (let i = 0; i < this.particles.length; i++) {
+                    for (let j = i + 1; j < this.particles.length; j++) {
+                        const dx = this.particles[i].x - this.particles[j].x;
+                        const dy = this.particles[i].y - this.particles[j].y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < 150) {
+                            const opacity = 0.2 * (1 - distance / 150);
+                            const gradient = this.ctx.createLinearGradient(
+                                this.particles[i].x, this.particles[i].y,
+                                this.particles[j].x, this.particles[j].y
+                            );
+                            
+                            gradient.addColorStop(0, `rgba(124, 60, 255, ${opacity})`);
+                            gradient.addColorStop(0.5, `rgba(166, 77, 255, ${opacity * 1.5})`);
+                            gradient.addColorStop(1, `rgba(124, 60, 255, ${opacity})`);
+                            
+                            this.ctx.strokeStyle = gradient;
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(this.particles[i].x, this.particles[i].y);
+                            
+                            // Create curved connection
+                            const cpX = (this.particles[i].x + this.particles[j].x) / 2 + Math.sin(Date.now() * 0.001 + i) * 30;
+                            const cpY = (this.particles[i].y + this.particles[j].y) / 2 + Math.cos(Date.now() * 0.001 + j) * 30;
+                            this.ctx.quadraticCurveTo(cpX, cpY, this.particles[j].x, this.particles[j].y);
+                            
+                            this.ctx.stroke();
+                        }
+                    }
+                }
+                
+                // Draw particles
+                for (const p of this.particles) {
+                    this.ctx.beginPath();
+                    this.ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    
+                    const gradient = this.ctx.createRadialGradient(
+                        p.x, p.y, 0,
+                        p.x, p.y, p.radius * 2
+                    );
+                    
+                    gradient.addColorStop(0, p.color);
+                    gradient.addColorStop(1, 'rgba(124, 60, 255, 0)');
+                    
+                    this.ctx.fillStyle = gradient;
+                    this.ctx.fill();
+                    
+                    // Add glow
+                    this.ctx.shadowColor = p.color;
+                    this.ctx.shadowBlur = 10;
+                    this.ctx.fill();
+                    this.ctx.shadowBlur = 0;
+                }
+            }
+            
+            update() {
+                for (const p of this.particles) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    
+                    // Bounce off walls with damping
+                    if (p.x < 0 || p.x > this.canvas.width) {
+                        p.vx *= -0.95;
+                        p.x = p.x < 0 ? 0 : this.canvas.width;
+                    }
+                    
+                    if (p.y < 0 || p.y > this.canvas.height) {
+                        p.vy *= -0.95;
+                        p.y = p.y < 0 ? 0 : this.canvas.height;
+                    }
+                    
+                    // Add some noise for organic movement
+                    p.vx += (Math.random() - 0.5) * 0.05;
+                    p.vy += (Math.random() - 0.5) * 0.05;
+                    
+                    // Limit speed
+                    const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+                    if (speed > 2) {
+                        p.vx = (p.vx / speed) * 2;
+                        p.vy = (p.vy / speed) * 2;
+                    }
+                }
+            }
+            
+            animate() {
+                this.draw();
+                this.update();
+                this.frameId = requestAnimationFrame(() => this.animate());
+            }
+            
+            stop() {
+                if (this.frameId) {
+                    cancelAnimationFrame(this.frameId);
+                }
+            }
+        }
+        
+        // ==================== MAIN APPLICATION ====================
+        class InsanityPro {
+            constructor() {
+                this.soundSystem = new PremiumSoundSystem();
+                this.deviceId = this.generateDeviceId();
+                this.licenseData = this.loadLicenseData();
+                this.features = this.getFeaturesConfig();
+                this.currentLicense = null;
+                this.init();
+            }
+            
+            init() {
+                // Start particle system
+                const canvas = document.getElementById('bgCanvas');
+                this.particleSystem = new ParticleSystem(canvas);
+                this.particleSystem.animate();
+                
+                // Set device ID
+                document.getElementById('deviceId').textContent = this.deviceId;
+                
+                // Setup event listeners
+                this.setupEventListeners();
+                
+                // Try to restore session
+                this.restoreSession();
+                
+                // Prevent zoom on input
+                this.preventZoom();
+            }
+            
+            preventZoom() {
+                document.addEventListener('touchstart', (e) => {
+                    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+                        const viewport = document.querySelector('meta[name=viewport]');
+                        viewport.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0');
+                    }
+                }, { passive: true });
+            }
+            
+            generateDeviceId() {
+                const components = [
+                    navigator.userAgent,
+                    navigator.platform,
+                    screen.width + 'x' + screen.height,
+                    navigator.hardwareConcurrency || 'unknown',
+                    navigator.language,
+                    new Date().getTimezoneOffset(),
+                    navigator.deviceMemory || 'unknown'
+                ].join('|');
+                
+                let hash = 0;
+                for (let i = 0; i < components.length; i++) {
+                    const char = components.charCodeAt(i);
+                    hash = ((hash << 5) - hash) + char;
+                    hash = hash & hash;
+                }
+                
+                return Math.abs(hash).toString(16).substring(0, 8).toUpperCase();
+            }
+            
+            getFeaturesConfig() {
+                return [
+                    {
+                        id: 'pointer_speed',
+                        name: 'Pointer Speed',
+                        type: 'slider',
+                        min: 50,
+                        max: 500,
+                        value: 150,
+                        desc: 'Adjust pointer movement sensitivity for precise aiming',
+                        active: false
+                    },
+                    {
+                        id: 'cache_cleaner',
+                        name: 'Cache Cleaner',
+                        type: 'toggle',
+                        value: false,
+                        desc: 'Clean game cache and temporary files for optimal performance',
+                        active: false
+                    },
+                    {
+                        id: 'performance_boost',
+                        name: 'Performance Boost',
+                        type: 'toggle',
+                        value: false,
+                        desc: 'Optimize device resources for maximum gaming performance',
+                        active: false
+                    },
+                    {
+                        id: 'touch_latency',
+                        name: 'Touch Latency',
+                        type: 'toggle',
+                        value: false,
+                        desc: 'Reduce touch input delay for instant response',
+                        active: false
+                    },
+                    {
+                        id: 'head_aim',
+                        name: 'Head Aim Assist',
+                        type: 'slider',
+                        min: 0,
+                        max: 70,
+                        value: 0,
+                        desc: 'Automatic headshot aim assistance level',
+                        active: false
+                    },
+                    {
+                        id: 'high_sensitivity',
+                        name: 'High Sensitivity',
+                        type: 'toggle',
+                        value: false,
+                        desc: 'Increase overall game sensitivity for faster reactions',
+                        active: false
+                    },
+                    {
+                        id: 'recoil_control',
+                        name: 'Recoil Control',
+                        type: 'toggle',
+                        value: false,
+                        desc: 'Reduce weapon recoil for better accuracy',
+                        active: false
+                    },
+                    {
+                        id: 'sensitivity_preset',
+                        name: 'Sensitivity Presets',
+                        type: 'preset',
+                        options: ['Casual', 'Standard', 'Competitive', 'Pro', 'Extreme'],
+                        value: 1,
+                        desc: 'Pre-configured sensitivity settings',
+                        active: false
+                    },
+                    {
+                        id: 'drag_shot',
+                        name: 'DragShot Aim',
+                        type: 'toggle',
+                        value: false,
+                        desc: 'Increase drag to be more optimal towards the head',
+                        active: false
+                    },
+                    {
+                        id: 'scope_stabilizer',
+                        name: 'Scope Stabilizer',
+                        type: 'toggle',
+                        value: false,
+                        desc: 'Reduce scope sway for better long-range accuracy',
+                        active: false
+                    },
+                    {
+                        id: 'hitbox_expander',
+                        name: 'Hitbox Expander',
+                        type: 'slider',
+                        min: 0,
+                        max: 50,
+                        value: 0,
+                        desc: 'Increase enemy hitbox size for easier hits',
+                        active: false
+                    },
+                    {
+                        id: 'network_optimizer',
+                        name: 'Network Optimizer',
+                        type: 'toggle',
+                        value: false,
+                        desc: 'Optimize network packets for lower ping',
+                        active: false
+                    }
+                ];
+            }
+            
+            loadLicenseData() {
+                try {
+                    return JSON.parse(localStorage.getItem('insanity_licenses')) || {};
+                } catch {
+                    return {};
+                }
+            }
+            
+            saveLicenseData() {
+                localStorage.setItem('insanity_licenses', JSON.stringify(this.licenseData));
+            }
+            
+            setupEventListeners() {
+                // Login
+                document.getElementById('loginBtn').addEventListener('click', () => this.handleLogin());
+                document.getElementById('clearBtn').addEventListener('click', () => this.clearForm());
+                
+                // Game Launch
+                document.getElementById('launchFF').addEventListener('click', () => this.launchGame('freefire://'));
+                document.getElementById('launchFFMax').addEventListener('click', () => this.launchGame('freefiremax://'));
+                
+                // Panel Controls
+                document.getElementById('applyBtn').addEventListener('click', () => this.applySettings());
+                document.getElementById('resetBtn').addEventListener('click', () => this.resetSettings());
+                document.getElementById('logoutBtn').addEventListener('click', () => this.handleLogout());
+                
+                // Enter key for login
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && document.getElementById('loginCard').style.display !== 'none') {
+                        this.handleLogin();
+                    }
+                });
+            }
+            
+            showNotification(message, type = 'info', duration = 3000) {
+                const notification = document.getElementById('notification');
+                notification.textContent = message;
+                notification.className = `notification ${type}`;
+                notification.classList.add('show');
+                
+                this.soundSystem.playSuccess();
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, duration);
+            }
+            
+            showLoading(message) {
+                const overlay = document.getElementById('loadingOverlay');
+                document.getElementById('loadingText').textContent = message;
+                overlay.style.display = 'flex';
+            }
+            
+            hideLoading() {
+                const overlay = document.getElementById('loadingOverlay');
+                overlay.style.display = 'none';
+            }
+            
+            handleLogin() {
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value.trim();
+                const license = document.getElementById('license').value.trim();
+                const errorDiv = document.getElementById('loginError');
+                
+                errorDiv.style.display = 'none';
+                this.soundSystem.playClick();
+                
+                // Hardcoded credentials
+                if (username !== 'Tarook' || password !== '221007') {
+                    errorDiv.textContent = 'Invalid username or password';
+                    errorDiv.style.display = 'block';
+                    this.soundSystem.playError();
+                    return;
+                }
+                
+                if (!license) {
+                    errorDiv.textContent = 'Please enter license key';
+                    errorDiv.style.display = 'block';
+                    this.soundSystem.playError();
+                    return;
+                }
+                
+                // License validation (1 key per device for 93 days)
+                const licenseInfo = this.licenseData[license];
+                const now = Date.now();
+                const ninetyThreeDays = 93 * 24 * 60 * 60 * 1000;
+                
+                if (licenseInfo) {
+                    if (licenseInfo.deviceId !== this.deviceId) {
+                        errorDiv.textContent = 'License is already active on another device';
+                        errorDiv.style.display = 'block';
+                        this.soundSystem.playError();
+                        return;
+                    }
+                    
+                    if (now - licenseInfo.activationDate > ninetyThreeDays) {
+                        errorDiv.textContent = 'License has expired (93 days limit)';
+                        errorDiv.style.display = 'block';
+                        this.soundSystem.playError();
+                        return;
+                    }
+                } else {
+                    // New license activation
+                    this.licenseData[license] = {
+                        deviceId: this.deviceId,
+                        activationDate: now,
+                        expiresAt: now + ninetyThreeDays
+                    };
+                    this.saveLicenseData();
+                }
+                
+                this.currentLicense = license;
+                
+                // Show success
+                this.showLoading('Validating license...');
+                setTimeout(() => {
+                    this.hideLoading();
+                    this.showNotification('License activated! 93 days remaining', 'success');
+                    
+                    setTimeout(() => {
+                        document.getElementById('loginCard').style.display = 'none';
+                        document.getElementById('featurePanel').style.display = 'block';
+                        this.renderFeatures();
+                        this.updateLicenseStatus();
+                        
+                        // Save session
+                        localStorage.setItem('insanity_session', JSON.stringify({
+                            license: license,
+                            timestamp: now
+                        }));
+                        
+                        this.soundSystem.playSuccess();
+                    }, 1000);
+                }, 1500);
+            }
+            
+            updateLicenseStatus() {
+                if (!this.currentLicense) return;
+                
+                const licenseInfo = this.licenseData[this.currentLicense];
+                if (!licenseInfo) return;
+                
+                const remainingMs = licenseInfo.expiresAt - Date.now();
+                const remainingDays = Math.ceil(remainingMs / (1000 * 60 * 60 * 24));
+                
+                document.getElementById('licenseStatus').textContent = 
+                    `VALID ${remainingDays} DAYS`;
+            }
+            
+            clearForm() {
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+                document.getElementById('license').value = '';
+                document.getElementById('loginError').style.display = 'none';
+                this.soundSystem.playClick();
+            }
+            
+            renderFeatures() {
+                const grid = document.getElementById('featureGrid');
+                grid.innerHTML = '';
+                
+                this.features.forEach(feature => {
+                    const card = document.createElement('div');
+                    card.className = `feature-card ${feature.active ? 'active' : ''}`;
+                    card.innerHTML = `
+                        <div class="feature-header">
+                            <div class="feature-title">${feature.name}</div>
+                            ${feature.type === 'toggle' ? `
+                                <label class="toggle-container">
+                                    <input type="checkbox" class="toggle-checkbox" 
+                                           ${feature.value ? 'checked' : ''}
+                                           data-id="${feature.id}">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            ` : ''}
+                        </div>
+                        <div class="feature-desc">${feature.desc}</div>
+                        ${feature.type === 'slider' ? `
+                            <div class="slider-container">
+                                <div class="slider-value">
+                                    <span>Value</span>
+                                    <span id="${feature.id}_value">${feature.value}</span>
+                                </div>
+                                <input type="range" class="slider" 
+                                       min="${feature.min}" max="${feature.max}" 
+                                       value="${feature.value}"
+                                       data-id="${feature.id}">
+                            </div>
+                        ` : ''}
+                        ${feature.type === 'preset' ? `
+                            <div class="preset-container">
+                                ${feature.options.map((opt, idx) => `
+                                    <button class="preset-btn ${idx + 1 === feature.value ? 'active' : ''}"
+                                            data-id="${feature.id}"
+                                            data-value="${idx + 1}">
+                                        ${opt}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    `;
+                    
+                    grid.appendChild(card);
+                    
+                    // Add event listeners
+                    if (feature.type === 'toggle') {
+                        const toggle = card.querySelector('.toggle-checkbox');
+                        toggle.addEventListener('change', () => {
+                            feature.value = toggle.checked;
+                            feature.active = toggle.checked;
+                            card.classList.toggle('active', toggle.checked);
+                            this.soundSystem.playToggle();
+                            this.showNotification(`${feature.name} ${toggle.checked ? 'activated' : 'deactivated'}`);
+                        });
+                    } else if (feature.type === 'slider') {
+                        const slider = card.querySelector('.slider');
+                        const valueDisplay = card.querySelector(`#${feature.id}_value`);
+                        
+                        slider.addEventListener('input', () => {
+                            feature.value = parseInt(slider.value);
+                            valueDisplay.textContent = feature.value;
+                            feature.active = feature.value > feature.min;
+                            card.classList.toggle('active', feature.value > feature.min);
+                            this.soundSystem.playSlider();
+                        });
+                    } else if (feature.type === 'preset') {
+                        const buttons = card.querySelectorAll('.preset-btn');
+                        buttons.forEach(btn => {
+                            btn.addEventListener('click', () => {
+                                buttons.forEach(b => b.classList.remove('active'));
+                                btn.classList.add('active');
+                                feature.value = parseInt(btn.dataset.value);
+                                feature.active = feature.value > 1;
+                                card.classList.toggle('active', feature.value > 1);
+                                this.soundSystem.playClick();
+                                this.showNotification(`${feature.name} set to ${feature.options[feature.value - 1]}`);
+                            });
+                        });
+                    }
+                });
+            }
+            
+            applySettings() {
+                this.showLoading('Injecting features...');
+                this.soundSystem.playSuccess();
+                
+                // Activate all enabled features
+                const activeFeatures = this.features.filter(f => f.active);
+                
+                setTimeout(() => {
+                    this.hideLoading();
+                    
+                    if (activeFeatures.length > 0) {
+                        let featureList = '';
+                        activeFeatures.forEach(f => {
+                            if (f.type === 'slider') {
+                                featureList += `• ${f.name}: ${f.value}\n`;
+                            } else if (f.type === 'preset') {
+                                featureList += `• ${f.name}: ${f.options[f.value - 1]}\n`;
+                            } else {
+                                featureList += `• ${f.name}\n`;
+                            }
+                        });
+                        
+                        this.showNotification(
+                            ` ${activeFeatures.length} features activated!\nFeatures will be active in Free Fire`,
+                            'success',
+                            5000
+                        );
+                        
+                        // Save settings
+                        localStorage.setItem('insanity_settings', JSON.stringify(this.features));
+                        
+                        // Simulate feature injection (in real app this would interface with game)
+                        this.injectFeatures(activeFeatures);
+                    } else {
+                        this.showNotification('No features enabled', 'info');
+                    }
+                }, 2000);
+            }
+            
+            injectFeatures(features) {
+                // This is where real iOS feature injection would happen
+                // For demonstration, we'll simulate it
+                
+                features.forEach(feature => {
+                    switch(feature.id) {
+                        case 'pointer_speed':
+                            console.log(`Setting pointer speed to: ${feature.value}`);
+                            break;
+                        case 'cache_cleaner':
+                            console.log('Cleaning game cache...');
+                            break;
+                        case 'performance_boost':
+                            console.log('Optimizing performance...');
+                            break;
+                        case 'head_aim':
+                            console.log(`Setting aim assist to: ${feature.value}%`);
+                            break;
+                        case 'recoil_control':
+                            console.log('Reducing weapon recoil...');
+                            break;
+                        case 'auto_fire':
+                            console.log('Enabling auto fire...');
+                            break;
+                        case 'scope_stabilizer':
+                            console.log('Stabilizing scopes...');
+                            break;
+                    }
+                });
+                
+                // Show success message
+                setTimeout(() => {
+                    this.showNotification('Features are now active in Free Fire!', 'success');
+                }, 100);
+            }
+            
+            resetSettings() {
+                this.soundSystem.playClick();
+                this.showLoading('Resetting...');
+                
+                setTimeout(() => {
+                    this.features = this.getFeaturesConfig();
+                    this.renderFeatures();
+                    this.hideLoading();
+                    this.showNotification('All settings reset to defaults', 'success');
+                }, 1500);
+            }
+            
+            launchGame(url) {
+                this.soundSystem.playLaunch();
+                this.showLoading('Launching game...');
+                
+                setTimeout(() => {
+                    this.hideLoading();
+                    this.showNotification('Launching game...', 'success');
+                    
+                    // Try to launch game
+                    window.location.href = url;
+                    
+                    // Fallback after 2 seconds
+                    setTimeout(() => {
+                        this.showNotification(
+                            'Game not installed or cannot be launched\nPlease open the game manually',
+                            'info',
+                            5000
+                        );
+                    }, 2000);
+                }, 1000);
+            }
+            
+            handleLogout() {
+                this.soundSystem.playClick();
+                this.showLoading('Logging out...');
+                
+                setTimeout(() => {
+                    this.hideLoading();
+                    this.showNotification('Successfully logged out', 'success');
+                    
+                    // Clear session
+                    localStorage.removeItem('insanity_session');
+                    this.currentLicense = null;
+                    
+                    // Show login
+                    document.getElementById('featurePanel').style.display = 'none';
+                    document.getElementById('loginCard').style.display = 'block';
+                    this.clearForm();
+                }, 1000);
+            }
+            
+            restoreSession() {
+                try {
+                    const session = JSON.parse(localStorage.getItem('insanity_session'));
+                    if (session) {
+                        const licenseInfo = this.licenseData[session.license];
+                        if (licenseInfo && licenseInfo.deviceId === this.deviceId) {
+                            // Auto-fill license
+                            document.getElementById('license').value = session.license;
+                        }
+                    }
+                } catch (e) {
+                    // Ignore errors
+                }
+            }
+        }
+        
+        // Initialize application when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            window.insanityPro = new InsanityPro();
+        });
+        
+        // Prevent context menu on long press
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+        
+        // Prevent double tap zoom
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', (e) => {
+            const now = Date.now();
+            if (now - lastTouchEnd < 300) {
+                e.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+    </script>
+</body>
+</html>
